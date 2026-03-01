@@ -1,0 +1,2 @@
+FROM ghcr.io/danny-avila/librechat-dev:latest
+COPY ./client/dist /app/client/dist

@@ -3,11 +3,23 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import supersub from 'remark-supersub';
 import rehypeKatex from 'rehype-katex';
+import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import { useRecoilValue } from 'recoil';
 import ReactMarkdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import remarkDirective from 'remark-directive';
 import type { Pluggable } from 'unified';
+
+// Allow <details>/<summary> collapsible HTML in markdown. Test: <details><summary>Click</summary><p>Hello</p></details>
+const customSchema = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames || []), 'details', 'summary'],
+  attributes: {
+    ...defaultSchema.attributes,
+    details: ['open'],
+  },
+};
 import { Citation, CompositeCitation, HighlightedText } from '~/components/Web/Citation';
 import {
   mcpUIResourcePlugin,
@@ -49,6 +61,8 @@ const Markdown = memo(({ content = '', isLatestMessage }: TContentProps) => {
           subset: langSubset,
         },
       ],
+      rehypeRaw,
+      [rehypeSanitize, customSchema],
     ],
     [],
   );
